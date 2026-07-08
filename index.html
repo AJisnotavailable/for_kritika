@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Month With You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Dancing+Script:wght@400;700&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg-primary: #0d0a0c;
+  --bg-secondary: #1a1014;
+  --bg-card: #120a0d;
+  --accent-rose: #8b1e3f;
+  --accent-crimson: #c9184a;
+  --accent-heart: #ff4d6d;
+  --blush: #ffb3c1;
+  --blush-light: #ffccd5;
+  --rose-gold: #e8b4b8;
+  --gold: #d4af37;
+  --text: #fdf0f2;
+  --text-muted: #c4a4ae;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Lora', serif;
+  background: var(--bg-primary);
+  color: var(--text);
+  overflow-x: hidden;
+  line-height: 1.8;
+}
+
+/* Grain overlay */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 300px;
+}
+
+/* Vignette */
+#vignette {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.7) 100%);
+}
+
+/* Petals canvas */
+#petals-canvas {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.slide {
+  display: none;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  position: relative;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 1s ease, transform 1s ease;
+}
+.slide.active {
+  display: flex;
+  opacity: 1;
+}
+
+/* ---- Landing ---- */
+#landing {
+  text-align: center;
+  justify-content: center;
+  gap: 30px;
+  position: relative;
+}
+.landing-title {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  color: var(--blush);
+  text-shadow: 0 0 40px rgba(255, 77, 109, 0.3);
+  line-height: 1.4;
+}
+.landing-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1rem, 2.5vw, 1.5rem);
+  color: var(--text-muted);
+  font-style: italic;
+  max-width: 500px;
+}
+.landing-hint {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  opacity: 0.5;
+  letter-spacing: 2px;
+}
+.landing-date {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(0.8rem, 1.5vw, 1rem);
+  color: var(--gold);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+/* ---- Buttons ---- */
+.btn-next {
+  font-family: 'Cormorant Garamond', serif;
+  background: transparent;
+  border: 1.5px solid var(--accent-heart);
+  color: var(--accent-heart);
+  padding: 14px 40px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  border-radius: 50px;
+  letter-spacing: 2px;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 15px rgba(255, 77, 109, 0.2);
+  animation: pulse-glow 2s ease-in-out infinite;
+  position: relative;
+}
+.btn-next:hover {
+  background: var(--accent-heart);
+  color: #fff;
+  box-shadow: 0 0 30px rgba(255, 77, 109, 0.5);
+}
+.btn-back {
+  font-family: 'Cormorant Garamond', serif;
+  background: transparent;
+  border: 1px solid var(--text-muted);
+  color: var(--text-muted);
+  padding: 10px 28px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  border-radius: 50px;
+  letter-spacing: 1px;
+  transition: all 0.3s ease;
+  margin-right: 10px;
+}
+.btn-back:hover {
+  border-color: var(--blush);
+  color: var(--blush);
+}
+.nav-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 10px rgba(255, 77, 109, 0.2); }
+  50% { box-shadow: 0 0 25px rgba(255, 77, 109, 0.5); }
+}
+
+/* ---- Story Slides ---- */
+.story-slide {
+  gap: 30px;
+  text-align: center;
+}
+.story-image {
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  max-height: 50vh;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5), 0 0 30px rgba(255, 77, 109, 0.1);
+  transition: transform 0.8s ease;
+}
+.story-text {
+  max-width: 650px;
+  font-size: clamp(0.85rem, 1.8vw, 1.05rem);
+  color: var(--text-muted);
+  line-height: 1.9;
+  font-style: italic;
+  padding: 0 10px;
+}
+
+/* ---- Progress Dots ---- */
+.progress-dots {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+.dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--bg-secondary);
+  border: 1px solid var(--accent-rose);
+  transition: all 0.5s ease;
+}
+.dot.filled {
+  background: var(--accent-heart);
+  box-shadow: 0 0 10px rgba(255, 77, 109, 0.6);
+  border-color: var(--accent-heart);
+}
+
+/* ---- Final Message ---- */
+#final-message {
+  gap: 30px;
+  text-align: center;
+}
+.final-text {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  color: var(--blush);
+  max-width: 600px;
+  line-height: 1.7;
+}
+.final-images {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.final-images img {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5), 0 0 25px rgba(255, 77, 109, 0.15);
+  transition: transform 0.8s ease;
+}
+
+/* ---- Proposal ---- */
+#proposal {
+  gap: 30px;
+  text-align: center;
+}
+.proposal-question {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(2rem, 6vw, 4rem);
+  color: var(--blush);
+  text-shadow: 0 0 40px rgba(255, 77, 109, 0.3);
+}
+.proposal-images {
+  display: flex;
+  gap: 30px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.proposal-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+.proposal-option:hover { transform: scale(1.05); }
+.proposal-img {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5), 0 0 25px rgba(255, 77, 109, 0.15);
+  transition: box-shadow 0.3s ease;
+}
+.proposal-option:hover .proposal-img {
+  box-shadow: 0 8px 40px rgba(255, 77, 109, 0.4);
+}
+.proposal-img-label {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  color: var(--blush);
+  letter-spacing: 2px;
+}
+
+/* ---- Response ---- */
+.response {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  min-height: 100vh;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+  position: relative;
+  z-index: 2;
+}
+.response.active { display: flex; }
+
+/* ---- Video Overlay ---- */
+.video-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.92);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 20px;
+}
+.video-overlay.active { display: flex; }
+.video-overlay video {
+  max-width: 90vw;
+  max-height: 85vh;
+  border-radius: 12px;
+  box-shadow: 0 0 60px rgba(255, 77, 109, 0.3);
+}
+.video-close {
+  position: absolute;
+  top: 30px;
+  right: 30px;
+  font-family: 'Cormorant Garamond', serif;
+  background: rgba(139, 30, 63, 0.5);
+  border: 1px solid var(--accent-rose);
+  color: var(--blush);
+  padding: 10px 25px;
+  border-radius: 50px;
+  cursor: pointer;
+  font-size: 1rem;
+  backdrop-filter: blur(5px);
+  transition: all 0.3s ease;
+}
+.video-close:hover {
+  background: rgba(139, 30, 63, 0.8);
+}
+
+/* ---- Ancient Letter Theme ---- */
+.letter-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.85);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 20px;
+}
+.letter-overlay.active { display: flex; }
+.letter-paper {
+  background: linear-gradient(145deg, #f5e6c8 0%, #e8d5a3 50%, #d4bf8a 100%);
+  max-width: 600px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 50px 40px;
+  border-radius: 4px;
+  box-shadow:
+    0 20px 60px rgba(0,0,0,0.8),
+    inset 0 0 80px rgba(180, 120, 60, 0.15),
+    0 0 0 1px #c4a87a,
+    0 0 0 3px #a08050;
+  position: relative;
+  animation: letterUnfold 1.5s ease;
+  transform-origin: top center;
+}
+@keyframes letterUnfold {
+  0% { transform: scaleY(0) rotateX(20deg); opacity: 0; }
+  60% { transform: scaleY(1.02) rotateX(0); opacity: 1; }
+  100% { transform: scaleY(1) rotateX(0); }
+}
+.letter-paper::before {
+  content: '';
+  position: absolute;
+  top: 10px; left: 10px; right: 10px; bottom: 10px;
+  border: 1px solid rgba(160, 128, 80, 0.3);
+  pointer-events: none;
+  border-radius: 2px;
+}
+.letter-paper::after {
+  content: '✧';
+  position: absolute;
+  top: 15px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.5rem;
+  color: #8a6a3a;
+  opacity: 0.5;
+}
+.letter-seal {
+  position: absolute;
+  bottom: -15px;
+  right: 30px;
+  width: 60px; height: 60px;
+  background: radial-gradient(circle at 35% 35%, #c0392b, #8b1a1a);
+  border-radius: 50%;
+  border: 3px solid #6a1010;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  color: #f5e6c8;
+  font-family: 'Great Vibes', cursive;
+}
+.letter-heading {
+  font-family: 'Great Vibes', cursive;
+  font-size: 2rem;
+  color: #5a3a1a;
+  text-align: center;
+  margin-bottom: 25px;
+  letter-spacing: 2px;
+  border-bottom: 1px solid rgba(90, 58, 26, 0.2);
+  padding-bottom: 15px;
+}
+.letter-body {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.25rem;
+  line-height: 2.2;
+  color: #3a2510;
+  text-align: center;
+  font-style: italic;
+  white-space: pre-line;
+}
+.letter-close {
+  display: block;
+  margin: 30px auto 0;
+  font-family: 'Cormorant Garamond', serif;
+  background: #5a3a1a;
+  border: none;
+  color: #f5e6c8;
+  padding: 10px 30px;
+  font-size: 1rem;
+  cursor: pointer;
+  border-radius: 2px;
+  letter-spacing: 2px;
+  transition: all 0.3s ease;
+}
+.letter-close:hover {
+  background: #3a2510;
+}
+@media (max-width: 600px) {
+  .letter-paper { padding: 30px 20px; }
+  .letter-body { font-size: 1.05rem; }
+}
+.response-yes h2 {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  color: var(--accent-heart);
+}
+.response-yes p {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  max-width: 500px;
+}
+
+
+/* ---- Music Controls ---- */
+.music-wrapper {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.music-toggle {
+  background: rgba(139, 30, 63, 0.3);
+  border: 1px solid var(--accent-rose);
+  color: var(--blush);
+  width: 45px; height: 45px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.2rem;
+  backdrop-filter: blur(5px);
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+.music-toggle:hover {
+  background: rgba(139, 30, 63, 0.6);
+}
+.volume-slider {
+  width: 80px;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(139, 30, 63, 0.4);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-heart);
+  border: 2px solid var(--blush);
+  box-shadow: 0 0 8px rgba(255, 77, 109, 0.4);
+}
+.volume-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-heart);
+  border: 2px solid var(--blush);
+}
+@media (max-width: 600px) {
+  .volume-slider { width: 50px; }
+}
+
+/* ---- Slide animations ---- */
+.slide-up {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 1s ease;
+}
+.slide-up.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.fade-in {
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+.fade-in.visible { opacity: 1; }
+.zoom-in {
+  opacity: 0;
+  transform: scale(0.92);
+  transition: all 1.2s ease;
+}
+.zoom-in.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 600px) {
+  .slide { padding: 30px 15px; }
+  .story-image { max-width: 100%; }
+  .proposal-images { gap: 20px; flex-direction: column; align-items: center; }
+  .proposal-img { max-width: 180px; }
+  .final-images img { max-width: 200px; }
+}
+</style>
+</head>
+<body>
+<div id="vignette"></div>
+<canvas id="petals-canvas"></canvas>
+
+<div class="music-wrapper">
+  <button class="music-toggle" id="musicToggle" title="Play our song">🎵</button>
+  <input type="range" id="volumeSlider" class="volume-slider" min="0" max="1" step="0.05" value="0.5">
+</div>
+<audio id="bg-music" autoplay muted>
+  <source src="I Wanna Be Yours - Arctic Monkeys.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Landing -->
+<section class="slide active" id="landing">
+  <p class="landing-hint">🎵 play music</p>
+  <p class="landing-date">9th June — 9th July 2026</p>
+  <h1 class="landing-title">One Month With You</h1>
+  <p class="landing-sub">A story of how I fell in love with you,<br>one moment at a time.</p>
+  <button class="btn-next" onclick="goToSlide(1)">Begin Our Story</button>
+</section>
+
+<!-- Story Slides 1-5 -->
+<section class="slide story-slide" data-slide="1">
+  <div class="progress-dots" id="dots-1"></div>
+  <img src="1.png" alt="Memory 1" class="story-image zoom-in" />
+  <p class="story-text slide-up">
+    May 13th. That is a date permanently etched into my memory. That was the day I sent you a message, the day our conversation truly began. I never expected to fall for you so deeply; back then, I was just navigating a confusing storm of new feelings.<br><br>
+    I remember the day I told you I wanted to see a movie. I was too nervous, too hesitant to just ask you outright to go with me. I told you I had no one to watch it with, quietly hoping you would read between the lines. And you did. You understood my unspoken question and simply said you would come with me. We settled on a rom-com, and suddenly, a date I had only dared to imagine was actually happening.<br><br>
+    When the day finally arrived, it was pure chaos. I was running around trying to find the perfect flowers, with my friends acting as my frantic wingmen, telling me what to do and warning me not to be late. I tried to play it cool. I told myself, "It's just a normal date, let's see how it goes." But the truth is, I was terrified of messing it up.<br><br>
+    I drove to your place, playing devotional music in the car, silently praying that everything would be perfect. I called to tell you I was there, and you made me wait. Strangely enough, I loved that you were late. I don't know why, but the anticipation only made my heart beat faster.<br><br>
+    And then, you walked out.<br><br>
+    It was evening, and you stepped right into the soft, golden glow of a yellow street lamp. The world around me just stopped. In that single, breathless moment, bathed in that golden light, I fell completely in love with you. The date hadn't even started, we hadn't even said a proper hello, and yet my heart had already made its decision.<br><br>
+    I was so nervous at first that I could barely find my words, but your presence eventually calmed me, and I opened up. We sat through the movie, but if I am being honest, my mind was entirely focused on you — wondering how to impress you, how to make you smile.<br><br>
+    After the movie, we went for a drive, just talking and letting the night unfold. At one point, you mentioned your male best friend, and a sudden, sharp pang of jealousy hit me. I tried to mask it by bringing up my female best friend, secretly hoping to see a flicker of jealousy in you, too. But you were so wonderfully calm and neutral. I couldn't even be frustrated, because the whole time you were speaking, I was utterly mesmerized by your eyes and the way your lips moved when you smiled.<br><br>
+    If I was given the power to tear down all the Seven Wonders of the World, I would do it in a heartbeat, just to place your smile there as the only wonder that truly matters.<br><br>
+    I gave you those flowers when we first met, and seeing the joy they brought you was everything. Later, as we sat in the car, I noticed people looking at you, their eyes lingering on the flowers in your hands. They looked almost jealous of what you had, and I felt this overwhelming, quiet pride knowing that I was the one who put them there.<br><br>
+    We walked along the beach, sharing stories about where we came from, and my entire mind was just spinning with one thought: How do I make her mine? We stopped for ice cream, and while we ate, I couldn't look at anything else. Just you. The way you talked, the way you laughed — I found myself falling for you over and over again with every passing second.<br><br>
+    Eventually, we found ourselves back in the car, the night drawing to a close. We started talking about us, and in my head, I was practically begging the universe, Please, she is too beautiful, I want her in my life. But then you looked at me and said, "Let's be friends for now, and we'll see."<br><br>
+    My heart broke a little in that moment. But looking back at the evening, I realized I had just experienced the greatest time of my life. A heart that has found its home doesn't give up that easily. I didn't lose hope. Instead, I made a silent promise to myself: I will earn your heart. Not by force, and not by rushing, but with gentle patience. I will wait, and I will do everything I can to make you fall for me, just as deeply as I fell for you under that yellow street lamp.
+  </p>
+  <div class="nav-row">
+    <button class="btn-back" onclick="goToSlide(0)">← Back</button>
+    <button class="btn-next" onclick="goToSlide(2)">Next →</button>
+  </div>
+</section>
+
+<section class="slide story-slide" data-slide="2">
+  <div class="progress-dots" id="dots-2"></div>
+  <img src="2.png" alt="Memory 2" class="story-image slide-up" />
+  <p class="story-text fade-in">
+    Ever since that first evening we spent together, the memory of you has lingered like a melody I can't stop replaying. Even when you gently drew a line in the sand, asking to just be friends, my heart quietly rebelled. You felt like a dream too vibrant to wake up from, and I spent days caught between wanting you in my life and the fear of pushing you away.<br><br>
+    Then came that random, beautiful plan. A temple that only opens its doors for a single month every three years became the perfect excuse. I went with my parents in the morning, but the evening — the evening was meant for you.<br><br>
+    When Sunday finally arrived, my nerves got the best of me. I accidentally left the heart-shaped chocolate I bought for you in my first rickshaw. I panicked, running past closed shops, burdened by the regret of showing up empty-handed. But then you arrived. When I confessed my clumsy mistake, you just smiled — a smile so warm and effortless it entirely stole my heart all over again. During our ride, the city blurred past, but my world was entirely tethered to your eyes. Framed perfectly by your glasses, they hold a kind of quiet magic I could stare into forever.<br><br>
+    The temple was a sea of people. Reaching out to hold your hand and guide you through the chaos felt like catching a falling star. For those fleeting moments, anchoring you safely to me, it felt like we were exactly where we were meant to be. Inside, I stepped back to let you pray. Watching the devotion in your eyes, I saw tears begin to fall, and a strange, fierce ache hit my chest. I foolishly found myself getting angry at the heavens for letting you cry. In that quiet moment, I prayed my own silent prayer: If she isn't written into my destiny, please, rewrite the stars. To break your tears, I joked that the crowd would beat me up for making you cry — and your soft laughter was the only answered prayer I needed.<br><br>
+    You slipped your earrings into my pocket for safekeeping. Feeling their slight weight, my mind drifted to a future where they might hang from my car keys. Holding your purse, your phone, your earrings — these tiny, quiet acts of trust felt like holding pieces of your world, and they meant everything to me.<br><br>
+    We walked for miles just to try matcha for the first time. Sharing that single drink, drawing from the same straw, I found myself quietly wishing this was our everyday reality. You even ate the spicy food I couldn't handle, looking out for me in your own gentle way.<br><br>
+    When I asked for a second date, you were honest with me again. You showed me a picture of your past, and while my mind quietly promised I could give you a far better future, I simply swallowed my words and kept cracking jokes. I was trying to make you smile, but with every laugh I coaxed from you, I was the one falling deeper. On that walk, you stopped and plucked a flower for me. It felt like a gift from a fairytale, and I still keep it safely pressed inside my phone cover — a quiet, blooming memory of you.<br><br>
+    You told me you felt guilty for my efforts, afraid you couldn't return what I'm asking for. But you need to know that my efforts aren't a transaction. They are just love, spilling over. Every time I try to make you happy — like when I told you about the pendant I bought for you — it isn't to force you to be mine. I do it simply because your smile is my favorite reward.<br><br>
+    When you finally dropped me at the metro and I handed back your earrings, a part of me desperately wanted you to stay. I know where we stand, and I am not trying to force your hand. But a heart can't help what it feels. You are the poetry I never knew how to write, and I will gladly keep giving you my best, just to see you smile.
+  </p>
+  <div class="nav-row">
+    <button class="btn-back" onclick="goToSlide(1)">← Back</button>
+    <button class="btn-next" onclick="goToSlide(3)">Next →</button>
+  </div>
+</section>
+
+<section class="slide story-slide" data-slide="3">
+  <div class="progress-dots" id="dots-3"></div>
+  <img src="3.png" alt="Memory 3" class="story-image zoom-in" />
+  <p class="story-text slide-up">
+    It all began with the lingering peace of our Sunday visit to the temple. By Monday morning, with my parents away, we were just chilling, sharing Instagram reels, and chatting while you were busy working at your internship. But as night fell, the house felt too empty. I texted you that I was home alone for two days. When you asked, "What will you do today?" my heart skipped a beat. I wasn't entirely sure, but I felt like you wanted to meet. So, driven by a deep need to see you, I sneaked out and drove my car to your place.<br><br>
+    When you came out to meet me, I noticed you were wearing black, just like me. It was an unplanned, beautiful coincidence — a perfect, unspoken match that made me smile inside. When you got in, I felt a sudden pang of regret for showing up empty-handed. But more than anything, I just wanted to see you smile. So, I pushed aside the regret and forced myself to do silly, cute things just to hear your laugh, because that smile wins my heart every single time.<br><br>
+    As we sat there in the car, you started talking about your past — this guy, that guy. Honestly, a wave of jealousy hit me. I was so terrified that I wouldn't be able to measure up that, out of pure insecurity, I told a few small lies. I regret them deeply now, but in that moment, I was just a guy madly in love, scared of not being enough for you.<br><br>
+    Then, I just stopped and looked at you. You were sitting there next to me in the car, and through the window, the soft glow of a yellow street lamp illuminated you from behind. You looked so breathtaking, like a scene pulled straight from an anime fantasy or a beautiful fairy tale. As I watched you, a quiet fear crept into my mind: Am I irritating her? Am I hurting her by trying so hard?<br><br>
+    You looked at me and confessed that you felt bad — that you couldn't give me the result I wanted for all the effort I was putting in. It made me sad, but I was also just so grateful to be sharing that space with you. I tried to keep my feelings locked inside, but my heart was too full. I looked right at you and directly proposed, telling you, "I love you."<br><br>
+    Your reaction was priceless. You gave me a smile so pretty that I am still thinking about it today. You told me that no one had ever proposed to you before, that I was the very first. Even when you gently explained that you didn't have those same romantic feelings for me, my love for you remained unchanged. I just didn't want to lose you.<br><br>
+    Before we called it a night, I pulled you into a tight, meaningful hug. I whispered, "I love you," three times. You smiled, calming me down, and said, "Just chill. Okay, wait for a moment."<br><br>
+    I drove home with a heavy but hopeful heart. As soon as I walked through my door, my phone lit up. You texted to ask if I had reached safely. Then, you told me that it takes a lot of guts to confess your feelings like that, and that you really liked my courage. You said, "Let's see how it goes," even if you couldn't return the feelings right now.<br><br>
+    I still feel the quiet sadness of not making you mine yet, but my love for you is deep and unwavering. I don't just want to say the words anymore; I want to stay by your side, make you feel the true depth of my love, and hope that one day, you'll let yourself fall for me too.
+  </p>
+  <div class="nav-row">
+    <button class="btn-back" onclick="goToSlide(2)">← Back</button>
+    <button class="btn-next" onclick="goToSlide(4)">Next →</button>
+  </div>
+</section>
+
+<section class="slide story-slide" data-slide="4">
+  <div class="progress-dots" id="dots-4"></div>
+  <img src="4.png" alt="Memory 4" class="story-image fade-in" />
+  <p class="story-text zoom-in">
+    The quiet of my room felt heavy after our night out sneak out. As I stood there cooking, my mind was entirely consumed by you. I was madly in love, and I had laid my heart on the line, only for you to tell me your feelings didn't match mine — and wouldn't change in the future. But a heart in love is stubborn. I still quietly hoped I could make you fall for me, agreeing to see you again, even after you made it clear it wasn't a date.<br><br>
+    When you told me we had to move our Saturday plans to Thursday because you were visiting your cousin and uncle in Gujarat for the weekend, my heart sank a little. I had bought a beautiful pendant for you that was arriving on Friday, and I had dreamed of giving it to you on Saturday. Still, Thursday became my lifeline. I spent the days in between overthinking, terrified that my feelings were irritating or hurting you.<br><br>
+    Then Thursday arrived. I took the metro and called you from downstairs. When you stepped out into the spark of the yellow street light, time stopped. Your eyes fit perfectly inside those frames, and I just couldn't look away.<br><br>
+    We went for South Indian food, trying dishes that were completely new to me. You playfully insisted on paying for the treat, threatening not to meet me if I refused. I wanted to pay, but I surrendered because losing the chance to see you was a price I couldn't bear.<br><br>
+    Afterward, I suggested dessert. You knew a place nearby and teased me, asking if I remembered the route, knowing how terrible I am with directions. You laughed, and my heart melted all over again. I will always say it: your smile is everything to me, my absolute priority.<br><br>
+    While waiting outside for our table for two, I shared a secret about a girl I used to have a huge crush on. You laughed and told me to ask her on a date. My reply was quick and certain: "Don't tell me that. I am in love with you, not her."<br><br>
+    Inside, we ordered mango ice cream and coffee tiramisu. I don't even like coffee, but I knew you did, so I ordered it just to share it with you. When you realized I didn't like it and asked why I got it, I simply said, "I got it for you." Your smile won my heart once more. Sometimes, love isn't spoken; it is seen in the eyes of a boy eating something he dislikes, just to see his girl happy.<br><br>
+    As we sat there, I told you how I write suspense scripts. You listened, your imagination dancing with the story, and told me I should turn it into a short film. Then, I took a chance and told you I had also written a small synopsis about us. The blush on your cheeks in that moment was the prettiest thing I had ever seen.<br><br>
+    Since we were close, we walked down to Juhu Beach. The ocean breeze was romantic, yet my heart felt heavy. As we walked, you spoke deeply about your past and other guys. A burning jealousy settled in my chest. We were wandering under the stars, doing everything couples do, yet the sad truth was that we weren't one, and I deeply regretted that distance between us.<br><br>
+    Sitting in the sand, I couldn't hold it back. I told you I loved you and proposed again. But you gently drew the same clear line: we could only ever be friends. My heart broke a little more, but I couldn't stop trying to win you over.<br><br>
+    The rickshaw ride home felt heavy. You offered to help me find someone else, but I was firm: "No, don't do that. I am in love with you. I don't want another girl in my life."<br><br>
+    When I finally dropped you off at your home, you asked if I had ever make out with anyone. I said no. When you confessed that you had, that jealous fire flared up again. Desperate and insecure because I was so entirely lost in you, I told two or three lies about my own past. It was wrong, but I was just a boy trying to protect his bruised heart, wanting so badly to be the only one in your story.<br><br>
+    You might only see me as a friend, but to me, you are the most beautiful poetry I will ever know.
+  </p>
+  <div class="nav-row">
+    <button class="btn-back" onclick="goToSlide(3)">← Back</button>
+    <button class="btn-next" onclick="goToSlide(5)">Next →</button>
+  </div>
+</section>
+
+<section class="slide story-slide" data-slide="5">
+  <div class="progress-dots" id="dots-5"></div>
+  <img src="5.png" alt="Memory 5" class="story-image slide-up" />
+  <p class="story-text fade-in">
+    That night, amidst the lingering sweetness of the dessert and the comfort of our dosa treat, I spoke words my heart fundamentally opposed. I looked at you and agreed that we could just be friends. But beneath that quiet acceptance, a storm was brewing. I only agreed because the thought of losing you entirely was too heavy to bear. Yet, the moment the word "friend" left my lips, regret moved in. I didn't want the edges of your life; I wanted to be at the center of it.<br><br>
+    Later that same night, illuminated by the soft, flickering glow of the laptop screen, we spent hours trying to pick a movie. We scrolled endlessly, but the truth is, I didn't care about the screen. I was entirely captivated by you. I couldn't stop flirting, couldn't stop my true feelings from spilling over. I had to confess: I don't just want friendship. My heart still beats entirely for you.<br><br>
+    The days that followed were a beautiful blur of shared lyrics and songs that perfectly mirrored the unspoken pull between us. Then came that Thursday. You told me you were having a bad day and asked if we could meet. Hearing you ask for me — reaching out to me for comfort — was a chance I would never let slip away.<br><br>
+    I spent thirty frantic minutes running through the streets just to find the perfect cake, grabbing dark chocolate to chase away any shadows in your mood. And tucked safely in my bag was the pendant I had been holding onto, waiting for the perfect moment. Handing those to you and watching that radiant smile break across your face was everything. I don't do these things to impress you or to be materialistic; I do them because your smile is my favorite view in the world.<br><br>
+    At the crowded pizza place, the noise around us faded. As we talked, I told you again how deeply and truly I have been in love with you. I looked into your eyes, trying to read the silent language they were speaking, hoping they were saying what my heart desperately wanted to hear.<br><br>
+    It's the simplest things you do that anchor me to you. Coming back to the table and seeing you casually holding my bag — it might seem like nothing to anyone else, but to me, it was everything. It's those little, unintentional, beautifully human moments that make me fall harder. It's why I call you my "Cutie Little Dragon." Even your anger, even your flashes of fire, are so incredibly endearing to me.<br><br>
+    You told me once that if I had forced things, we might have been in a relationship, but it wouldn't have been real. I never want to force you. I want you to choose me as willingly and as deeply as I choose you. I was so profoundly happy just sharing "firsts" with you, feeling like the luckiest man alive.<br><br>
+    But on that Metro ride home, as we talked about the challenge I took to make you fall in love with me, the conversation shifted. Hearing about how others had made you comfortable in the past sparked a sudden, quiet jealousy in me. I wanted to be that person for you.<br><br>
+    And then, blinded by my overwhelming attachment and fear of being apart from you, I made a mistake. I kissed your cheek without asking. The moment it happened, and the moment you pulled away, I felt a crushing weight of regret. I crossed a boundary, and I am so deeply sorry. I couldn't resist the gravity pulling me toward you, but I never wanted to make you feel scared or uncomfortable.<br><br>
+    I tried to pretend everything was fine on our video call later, hoping the chill in the air would pass. I wanted you to enjoy your trip to Udaipur with your cousins. But Monday morning brought the text that shattered my heart. Hearing how bad I made you feel, how I violated your boundaries, and that you didn't want to talk to me anymore — it tore me apart.<br><br>
+    I called you, stripping away my pride, apologizing for every mistake, and shedding the lies I had told in the past out of fear of losing you. I can accept it if you reject my love, but I cannot survive the thought of you hating me or erasing me from your life.<br><br>
+    And then, you told me there is someone else you like.<br><br>
+    Hearing those words broke something deep inside me. But even in this sadness, my love for you hasn't wavered. I have found myself praying to the stars, asking God that if we aren't written in each other's destiny, to please rewrite the stars for us.<br><br>
+    People may not understand the depth of what you truly deserve, but I do. I know your worth, and I know how completely I love you. For now, I will hold my breath, the future might still find a way to lead your heart back to mine.
+  </p>
+  <div class="nav-row">
+    <button class="btn-back" onclick="goToSlide(4)">← Back</button>
+    <button class="btn-next" onclick="goToFinal()">Next →</button>
+  </div>
+</section>
+
+<!-- Final Message -->
+<section class="slide" id="final-message">
+  <div class="final-text slide-up">
+    From the moment I saw you under that yellow street lamp, you became my world. Every laugh, every tear, every stolen glance — they all led me here. To you.
+  </div>
+  <!-- PLACEHOLDER: Replace final message text above with your own words -->
+  <div class="nav-row">
+    <button class="btn-back" onclick="goToSlide(5)">← Back</button>
+    <button class="btn-next" onclick="goToProposal()">Continue →</button>
+  </div>
+</section>
+
+<!-- Proposal -->
+<section class="slide" id="proposal">
+  <h2 class="proposal-question slide-up">Will you be mine?</h2>
+  <p class="landing-sub fade-in" style="font-style:italic;">— for real, this time —</p>
+  <div class="proposal-images zoom-in">
+    <div class="proposal-option" onclick="handleAnswer('Yes')">
+      <img src="7.png" alt="Yes" class="proposal-img" />
+      <span class="proposal-img-label">Yes 💕</span>
+    </div>
+    <div class="proposal-option" onclick="handleAnswer('No')">
+      <img src="6.png" alt="No" class="proposal-img" />
+      <span class="proposal-img-label">No</span>
+    </div>
+  </div>
+</section>
+
+<!-- Video Overlay -->
+<div class="video-overlay" id="video-overlay">
+  <button class="video-close" onclick="closeVideo()">Close ✕</button>
+  <video id="yes-video" controls>
+    <source src="Video Project 2.mp4" type="video/mp4">
+  </video>
+</div>
+
+<!-- Response: Yes -->
+<div class="response response-yes" id="response-yes">
+  <h2>You said Yes! 💕</h2>
+  <p>My heart is overflowing. I promise to cherish you, love you, and spend every day making sure you feel as special as you truly are. This is just the beginning of our forever.</p>
+  <!-- PLACEHOLDER: Replace the Yes response message above with your own words -->
+</div>
+
+<!-- Response: No - Ancient Letter -->
+<div class="letter-overlay" id="letter-no">
+  <div class="letter-paper">
+    <div class="letter-heading">My Dearest,</div>
+    <div class="letter-body">
+Hosake toh mujhe maaf kardena
+Hosake toh mujhe kabhi yaad kar liya karna
+
+Hosake toh apni baaton mein mera zikar karliya karna
+Hosake toh apne dil mein ek kona de dena
+
+Hosake toh mujhe kabhi bhulna maat
+Hosake toh mujhse nafrat maat karna
+Hosake toh apni zindagi se maat nikalna
+Hosake toh kabhi samne pukar lena
+
+Hosake toh mujhse kabhi pyaar karliya karna
+Fir ye mauka kabhi mile mujhe
+
+Kyuki pata nahi kabhi hum dubara takrayenge
+Pata nahi kabhi ghanto tak baat karenge
+Pata nahi kabhi sirf hum dono ghumenge sath mein
+Pata nahi kabhi tak rahenge sath mein
+
+Par agar rehpaye toh ajana lot ke mere pass
+Shayad kar raha honga tumahara intazar.
+    </div>
+    <div style="text-align:center;margin-top:20px;font-family:'Great Vibes',cursive;font-size:1.2rem;color:#8a6a3a;">✧</div>
+    <button class="letter-close" onclick="closeLetter()">Close</button>
+    <div class="letter-seal">💔</div>
+  </div>
+</div>
+
+<script>
+// ===== EMAILJS SETUP =====
+const EMAILJS_SERVICE_ID = 'service_st4eyzd';
+const EMAILJS_TEMPLATE_ID = 'template_4ni7fro';
+const EMAILJS_PUBLIC_KEY = 'L7llKoC5Ox5cQZIVu';
+emailjs.init(EMAILJS_PUBLIC_KEY);
+// ==========================
+
+const totalSlides = 5;
+let currentSlide = 0;
+let musicPlaying = false;
+
+let currentTrack = 0;
+
+// Init progress dots
+for (let i = 1; i <= totalSlides; i++) {
+  const container = document.getElementById('dots-' + i);
+  if (container) {
+    for (let j = 1; j <= totalSlides; j++) {
+      const dot = document.createElement('span');
+      dot.className = 'dot' + (j <= i ? ' filled' : '');
+      container.appendChild(dot);
+    }
+  }
+}
+
+function showSlide(index) {
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  const slides = document.querySelectorAll('.slide');
+  slides.forEach((s, i) => {
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
+  if (index >= 0 && index < slides.length) {
+    slides[index].style.display = 'flex';
+    requestAnimationFrame(() => {
+      slides[index].classList.add('active');
+    });
+    triggerAnimations(slides[index]);
+  }
+  currentSlide = index;
+}
+
+function triggerAnimations(el) {
+  const animated = el.querySelectorAll('.slide-up, .fade-in, .zoom-in');
+  animated.forEach((a, i) => {
+    setTimeout(() => a.classList.add('visible'), 200 + i * 300);
+  });
+}
+
+function goToSlide(n) {
+  showSlide(n);
+}
+
+function goToFinal() {
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  document.querySelectorAll('.slide').forEach(s => { s.style.display = 'none'; s.classList.remove('active'); });
+  const el = document.getElementById('final-message');
+  el.style.display = 'flex';
+  requestAnimationFrame(() => el.classList.add('active'));
+  triggerAnimations(el);
+  currentSlide = 6;
+}
+
+function goToProposal() {
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  document.querySelectorAll('.slide').forEach(s => { s.style.display = 'none'; s.classList.remove('active'); });
+  const el = document.getElementById('proposal');
+  el.style.display = 'flex';
+  requestAnimationFrame(() => el.classList.add('active'));
+  triggerAnimations(el);
+  currentSlide = 7;
+}
+
+function handleAnswer(answer) {
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  document.getElementById('proposal').style.display = 'none';
+  document.getElementById('proposal').classList.remove('active');
+  document.querySelectorAll('.slide').forEach(s => { s.style.display = 'none'; s.classList.remove('active'); });
+
+  // Send email via EmailJS
+  if (typeof emailjs !== 'undefined') {
+    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+      answer: answer,
+      message: answer === 'Yes' ? "She said Yes! 💕" : "She said No.",
+      timestamp: new Date().toLocaleString()
+    }, EMAILJS_PUBLIC_KEY).then(function() {
+      console.log('Email sent successfully');
+    }, function(err) {
+      console.log('Email send failed:', err);
+    });
+  } else {
+    console.log("EmailJS not loaded. Answer: " + answer + " at " + new Date().toLocaleString());
+  }
+
+  if (answer === 'No') {
+    setTimeout(function() {
+      document.getElementById('letter-no').classList.add('active');
+    }, 300);
+    return;
+  }
+
+  document.getElementById('video-overlay').classList.add('active');
+  document.getElementById('yes-video').play().catch(function(){});
+}
+
+function closeLetter() {
+  document.getElementById('letter-no').classList.remove('active');
+}
+
+function closeVideo() {
+  const vid = document.getElementById('yes-video');
+  vid.pause();
+  vid.currentTime = 0;
+  document.getElementById('video-overlay').classList.remove('active');
+}
+
+// Playlist player
+const audio = document.getElementById('bg-music');
+const songs = [
+  'I Wanna Be Yours - Arctic Monkeys.mp3',
+  'Golden Brown - The Stranglers (slowed + reverb) - etherealnightcore.mp3',
+  'Dekha Hi Nahi - Osho Jain.mp3'
+];
+
+audio.volume = parseFloat(document.getElementById('volumeSlider').value);
+
+audio.addEventListener('ended', function() {
+  currentTrack = (currentTrack + 1) % songs.length;
+  audio.src = songs[currentTrack];
+  audio.load();
+  audio.play().catch(function(){});
+});
+
+setTimeout(function() {
+  audio.muted = false;
+  document.getElementById('musicToggle').textContent = '🔊';
+  musicPlaying = true;
+}, 1000);
+
+// Volume control
+document.getElementById('volumeSlider').addEventListener('input', function() {
+  audio.volume = parseFloat(this.value);
+});
+
+// Music toggle
+document.getElementById('musicToggle').addEventListener('click', function() {
+  if (musicPlaying) {
+    audio.pause();
+    this.textContent = '🎵';
+    musicPlaying = false;
+  } else {
+    audio.muted = false;
+    audio.play().then(function() {
+      musicPlaying = true;
+      document.getElementById('musicToggle').textContent = '🔊';
+    }).catch(function(){});
+  }
+});
+
+// Falling petals (particle system)
+const canvas = document.getElementById('petals-canvas');
+const ctx = canvas.getContext('2d');
+let petals = [];
+const petalCount = 30;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+class Petal {
+  constructor() {
+    this.reset();
+  }
+  reset() {
+    this.x = Math.random() * canvas.width;
+    this.y = -20;
+    this.size = 8 + Math.random() * 14;
+    this.speedY = 0.4 + Math.random() * 0.8;
+    this.speedX = -0.3 + Math.random() * 0.6;
+    this.rotation = Math.random() * Math.PI * 2;
+    this.rotSpeed = (Math.random() - 0.5) * 0.02;
+    this.opacity = 0.3 + Math.random() * 0.5;
+    this.swing = Math.random() * 2;
+    this.swingSpeed = 0.01 + Math.random() * 0.02;
+    this.time = Math.random() * 100;
+  }
+  update() {
+    this.y += this.speedY;
+    this.x += this.speedX + Math.sin(this.time) * this.swing;
+    this.rotation += this.rotSpeed;
+    this.time += this.swingSpeed;
+    if (this.y > canvas.height + 20) this.reset();
+    if (this.x < -30 || this.x > canvas.width + 30) this.reset();
+  }
+  draw() {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rotation);
+    ctx.globalAlpha = this.opacity;
+    const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, this.size / 2);
+    grad.addColorStop(0, '#ffb3c1');
+    grad.addColorStop(0.5, '#ff4d6d');
+    grad.addColorStop(1, '#8b1e3f');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, this.size / 2, this.size / 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+for (let i = 0; i < petalCount; i++) {
+  const p = new Petal();
+  p.y = Math.random() * canvas.height;
+  petals.push(p);
+}
+
+function animatePetals() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  petals.forEach(p => {
+    p.update();
+    p.draw();
+  });
+  requestAnimationFrame(animatePetals);
+}
+animatePetals();
+
+// Init first slide
+showSlide(0);
+</script>
+<!--
+  PLACEHOLDER NOTES FOR YOU:
+  1. Images: 1.png through 5.png are used. For final message page, 1.png and 2.png are reused.
+     Replace with your own images as needed.
+  2. Stories: Each story slide has a condensed version. Open the HTML and expand/replace
+     the story-text content with the full text from your docx files.
+  3. Email: Sign up at https://www.emailjs.com/ and replace YOUR_SERVICE_ID,
+     YOUR_TEMPLATE_ID, YOUR_PUBLIC_KEY in the handleAnswer() function.
+  4. Music: Replace PLACEHOLDER_SONG_1.mp3 with your actual audio file path.
+  5. Proposal wording: Change "Will you be mine?" and response messages to your liking.
+-->
+</body>
+</html>
